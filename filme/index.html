@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080e">
+<meta name="description" content="Entre na Meridian Arena, escolha um setor no mapa e veja o palco da Golden Hour World Tour do seu lugar antes de garantir o ingresso. Experiência de demonstração.">
+<title>Meridian Arena · ORYA · Escolha seu lugar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c10'/%3E%3Cpath d='M10 49V15h9l13 21 13-21h9v34h-9V30L32 51 19 30v19Z' fill='%23ebbf79'/%3E%3C/svg%3E">
+<link rel="preload" href="dados.json" as="fetch" crossorigin>
+<link rel="preload" href="fontes/archivo-900-largo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-modo="entrada">
+<canvas id="filme" role="img" aria-label="Filme da entrada: do túnel até a arena acesa, com palco, telões e luzes"></canvas>
+<div id="trilho" aria-hidden="true"></div>
+
+<svg id="mapa" hidden role="group" aria-label="Mapa da arena visto de cima. Escolha um setor."></svg>
+<div id="vista" hidden><img id="vistaImg" alt=""><div id="vistaVeu"></div></div>
+<div id="veu"></div>
+
+<section id="abertura" aria-labelledby="titulo">
+  <h1 id="titulo">Escolha seu <em>lugar</em></h1>
+  <p class="legenda" id="leg1">Do túnel ao palco: <b>22.332 lugares</b>, cada um com a sua vista.</p>
+  <p class="legenda" id="leg2">Veja o show de qualquer setor <b>antes de comprar</b>.</p>
+  <button id="entrar" class="dica"><span class="mouse">Role para entrar</span><span class="toque">Deslize para entrar</span><i></i></button>
+  <button id="pular" class="fantasma">Ir direto ao mapa</button>
+</section>
+
+<header>
+  <button id="marca" class="marca" aria-label="Meridian Arena, voltar à entrada">Meridian <em>Arena</em></button>
+  <div class="evento"><strong>ORYA</strong><span> · Golden Hour World Tour</span><small> · Abertura às 19h</small></div>
+  <button id="menu" class="bolha" aria-label="Opções" aria-controls="opcoes" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3.5 9h17m-17 6h17"/></svg></button>
+</header>
+
+<aside id="opcoes" class="vidro" hidden>
+  <button id="demo">Ver demonstração</button>
+  <button id="reduzir" aria-pressed="false">Reduzir movimento<span></span></button>
+  <button id="tela">Tela cheia</button>
+  <button id="inicio">Rever a entrada</button>
+  <p>Conceito interativo da GRX Intelligence. Imagens renderizadas em 3D. Evento e preços fictícios.</p>
+</aside>
+
+<aside id="painel" class="vidro" hidden aria-labelledby="painelTitulo">
+  <div class="linha"><h2 id="painelTitulo">Setores</h2><button class="bolha" id="fecharPainel" aria-label="Fechar lista"><svg viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></svg></button></div>
+  <div id="lista"></div>
+</aside>
+
+<div id="dica" hidden></div>
+<div id="balao" hidden><b id="balaoNome"></b><span id="balaoInfo"></span></div>
+
+<section id="doca" class="vidro" hidden aria-label="Navegação">
+  <div id="meta"><b id="rotulo"></b><span id="detalhe"></span></div>
+  <div id="setas"><button id="ant" aria-label="Setor anterior"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button id="prox" aria-label="Próximo setor"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div>
+  <button id="voltar" class="acao"><svg viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span id="voltarTxt"></span></button>
+  <button id="seguir" class="acao ambar"><span id="seguirTxt"></span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</section>
+
+<div id="demoBarra" hidden><button class="bolha" id="parar" aria-label="Parar demonstração"><svg viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></svg></button><div id="progresso"></div></div>
+<div id="aviso" role="status" class="sr"></div>
+<div id="carregando"><div class="marca">Meridian <em>Arena</em></div><progress id="barra" value="0" max="100" aria-label="Preparando a arena"></progress></div>
+
+<dialog id="passe" aria-labelledby="passeTitulo">
+  <article id="ingresso">
+    <div class="arte" id="arte"><span class="marca">Meridian <em>Arena</em></span><span class="admite">Individual</span></div>
+    <div class="corpo">
+      <h2 id="passeTitulo">Seu ingresso</h2><p>ORYA · Golden Hour World Tour</p>
+      <dl><div><dt>Setor</dt><dd id="tSetor"></dd></div><div><dt>Fila</dt><dd id="tFila"></dd></div><div><dt>Lugar</dt><dd id="tLugar"></dd></div></dl>
+      <div class="linha"><strong>Abertura às 19h</strong><span id="tPreco"></span></div>
+    </div>
+    <div class="canhoto">
+      <div><strong>Ingresso demonstrativo</strong><p>Sem valor de entrada.<br>Nenhuma cobrança foi feita.</p><small id="serie"></small></div><div id="qr" aria-label="QR demonstrativo" role="img"></div>
+    </div>
+  </article>
+  <div class="respostas"><button id="salvar" class="acao">Salvar ingresso</button><button id="concluir" class="acao ambar">Concluir <svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 7"/></svg></button></div>
+</dialog>
+<noscript><p class="semjs">Ative o JavaScript para navegar na arena.</p></noscript>
+<script src="qrcode.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
